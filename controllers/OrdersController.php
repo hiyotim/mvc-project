@@ -1,13 +1,14 @@
 <?php
 // controllers/OrdersController.php
 
+require_once 'views/layouts/render.php';
 require_once 'models/OrderModel.php';
 require_once 'models/UserModel.php';
 require_once 'models/ProductModel.php';
 
 function action_list() {
     $orders = getOrdersList();
-    include 'views/order_list.php';
+    render('order_list', ['title' => 'Список заказов', 'orders' => $orders]);
 }
 
 function action_edit($id = null) {
@@ -25,7 +26,7 @@ function action_edit($id = null) {
 
     $users = getUsersList();
     $products = getProductsList();
-    include 'views/order_edit.php';
+    render('order_edit', ['title' => 'Редактировать заказ', 'order' => $order, 'users' => $users, 'products' => $products]);
 }
 
 function action_update($id = null) {

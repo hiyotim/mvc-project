@@ -1,6 +1,7 @@
 <?php
 // controllers/UsersController.php
 
+require_once 'views/layouts/render.php';
 require_once 'models/UserModel.php';
 
 function action_list() {
@@ -8,7 +9,7 @@ function action_list() {
     $users = getUsersList();
 
     // 2. Передаем данные в представление
-    include 'views/user_list.php';
+    render('user_list', ['title' => 'Список пользователей', 'users' => $users]);
 }
 
 
@@ -21,13 +22,13 @@ function action_show($id = null) {
         return;
     }
 
-    include 'views/user_item.php';
+    render('user_item', ['title' => 'Пользователь', 'user' => $user]);
 }
 
 
 // GET /users/add — показать форму
 function action_add() {
-    include 'views/user_add.php';
+    render('user_add', ['title' => 'Добавить пользователя']);
 }
 
 
@@ -72,7 +73,7 @@ function action_edit($id = null) {
     }
 
     // 4. Показываем форму
-    include 'views/user_edit.php';
+    render('user_edit', ['title' => 'Редактировать пользователя', 'user' => $user]);
 }
 
 // POST /users/5
