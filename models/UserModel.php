@@ -6,7 +6,7 @@ function getUsersList() {
     global $db; // Используем глобальную переменную $db из config.php
 
     // Выполняем запрос процедурно
-    $result = mysqli_query($db, "SELECT iduser, fio, tel FROM users");
+    $result = mysqli_query($db, "SELECT iduser, fio, tel FROM users ORDER BY fio");
 
     // Проверяем, не возникла ли ошибка
     if (!$result) {
