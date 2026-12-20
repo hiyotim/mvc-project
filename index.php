@@ -16,20 +16,27 @@ $controllerName = ucfirst($parts[0]) . 'Controller'; // UsersController
 $actionName = 'list'; // По умолчанию - список
 $param = null;
 
+// Определяем метод HTTP (для POST-запросов)
+$httpMethod = $_SERVER['REQUEST_METHOD'];
+
 // Если есть второй элемент
 if (isset($parts[1])) {
     if (is_numeric($parts[1])) {
-        // /users/5 - показываем одного
         $param = (int)$parts[1];
-        $actionName = 'show';
+
+        // /users/5/edit → edit
+        if (isset($parts[2]) && $parts[2] === 'edit') {
+            $actionName = 'edit';
+        } else {
+            // GET /users/5 → show
+            // POST /users/5 → update
+            $actionName = ($httpMethod === 'POST') ? 'update' : 'show';
+        }
     } else {
         // /users/add, /users/edit, /users/delete
         $actionName = $parts[1];
     }
 }
-
-// Определяем метод HTTP (для POST-запросов)
-$httpMethod = $_SERVER['REQUEST_METHOD'];
 
 // Если POST и нет 'add' в URL - это создание
 if ($httpMethod === 'POST' && $actionName === 'list') {

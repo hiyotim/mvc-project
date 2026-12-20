@@ -52,3 +52,52 @@ function action_create() {
     header("Location: /mvc-project/users");
     exit;
 }
+
+// GET /users/5/edit
+function action_edit($id = null) {
+    // 1. Проверяем ID
+    if ($id === null) {
+        header("Location: /mvc-project/users");
+        exit;
+    }
+
+    // 2. Получаем пользователя
+    $user = getUserById($id);
+
+    // 3. Если не найден — 404
+    if (!$user) {
+        http_response_code(404);
+        echo "Пользователь с ID $id не найден";
+        return;
+    }
+
+    // 4. Показываем форму
+    include 'views/user_edit.php';
+}
+
+// POST /users/5
+function action_update($id = null) {
+    // 1. Проверяем ID
+    if ($id === null) {
+        header("Location: /mvc-project/users");
+        exit;
+    }
+
+    // 2. Получаем данные из формы
+    $fio = $_POST['fio'] ?? '';
+    $tel = $_POST['tel'] ?? '';
+
+    // 3. Валидация
+    if (empty($fio) || empty($tel)) {
+        http_response_code(400);
+        echo "Заполните все поля";
+        return;
+    }
+
+    // 4. Обновляем
+    updateUser($id, $fio, $tel);
+
+    // 5. Редирект на список
+    header("Location: /mvc-project/users");
+    exit;
+}

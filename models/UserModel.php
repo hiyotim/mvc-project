@@ -57,3 +57,22 @@ function createUser($fio, $tel) {
 
     return $newId;
 }
+
+function updateUser($id, $fio, $tel) {
+    global $db;
+
+    $stmt = mysqli_prepare($db, "UPDATE users SET fio = ?, tel = ? WHERE iduser = ?");
+
+    if (!$stmt) {
+        die("Ошибка подготовки: " . mysqli_error($db));
+    }
+
+    // Типы: s (fio), s (tel), i (id)
+    mysqli_stmt_bind_param($stmt, "ssi", $fio, $tel, $id);
+
+    $result = mysqli_stmt_execute($stmt);
+
+    mysqli_stmt_close($stmt);
+
+    return $result;
+}

@@ -15,12 +15,16 @@
                 <th>ID</th>
                 <th>ФИО</th>
                 <th>Телефон</th>
+                <th>Действия</th>
             </tr>
             <?php foreach ($users as $user): ?>
                 <tr>
                     <td><?= $user['iduser'] ?></td>
                     <td><?= htmlspecialchars($user['fio']) ?></td>
                     <td><?= htmlspecialchars($user['tel']) ?></td>
+                    <td>
+                        <a href="/mvc-project/users/<?= $user['iduser'] ?>/edit">Редактировать</a>
+                    </td>
                 </tr>
             <?php endforeach; ?>
         </table>
