@@ -1,0 +1,54 @@
+<?php
+// index.php
+
+require_once 'config/config.php';
+
+// Получаем route из URL (или по умолчанию 'users')
+$route = $_GET['route'] ?? 'users';
+
+// Разбиваем: '/users' -> ['users'], '/users/5' -> ['users', '5']
+$parts = explode('/', $route);
+
+// Определяем контроллер (всегда множественное число)
+$controllerName = ucfirst($parts[0]) . 'Controller'; // UsersController
+
+// Определяем действие и параметр
+$actionName = 'list'; // По умолчанию - список
+$param = null;
+
+// Если есть второй элемент
+if (isset($parts[1])) {
+    if (is_numeric($parts[1])) {
+        // /users/5 - показываем одного
+        $param = (int)$parts[1];
+        $actionName = 'show';
+    } else {
+        // /users/add, /users/edit, /users/delete
+        $actionName = $parts[1];
+    }
+}
+
+// Определяем метод HTTP (для POST-запросов)
+$httpMethod = $_SERVER['REQUEST_METHOD'];
+
+// Если POST и нет 'add' в URL - это создание
+if ($httpMethod === 'POST' && $actionName === 'list') {
+    $actionName = 'create';
+}
+
+// Подключаем контроллер
+$controllerFile = 'controllers/' . $controllerName . '.php';
+
+if (file_exists($controllerFile)) {
+    require_once $controllerFile;
+
+    $functionName = 'action_' . $actionName;
+
+    if (function_exists($functionName)) {
+        $functionName($param);
+    } else {
+        die("Метод $functionName не найден");
+    }
+} else {
+    die("Контроллер $controllerName не найден");
+}
