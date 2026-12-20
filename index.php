@@ -1,7 +1,7 @@
 <?php
 // index.php
 
-require_once 'config/config.php';
+require_once getenv('DB_HOST') ? 'config/docker.php' : 'config/config.php';
 
 // Получаем route из URL (или по умолчанию 'users')
 $route = $_GET['route'] ?? 'users';
