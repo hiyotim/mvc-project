@@ -24,6 +24,12 @@
                     <td><?= htmlspecialchars($user['tel']) ?></td>
                     <td>
                         <a href="/mvc-project/users/<?= $user['iduser'] ?>/edit">Редактировать</a>
+                        <form action="/mvc-project/users/<?= $user['iduser'] ?>/delete"
+                              method="POST" style="display:inline;">
+                            <button type="submit" onclick="return confirm('Удалить пользователя?')">
+                                Удалить
+                            </button>
+                        </form>
                     </td>
                 </tr>
             <?php endforeach; ?>

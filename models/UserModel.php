@@ -76,3 +76,18 @@ function updateUser($id, $fio, $tel) {
 
     return $result;
 }
+
+function deleteUser($id) {
+    global $db;
+
+    $stmt = mysqli_prepare($db, "DELETE FROM users WHERE iduser = ?");
+    if (!$stmt) {
+        die("Ошибка подготовки: " . mysqli_error($db));
+    }
+
+    mysqli_stmt_bind_param($stmt, "i", $id);
+    $result = mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+
+    return $result;
+}

@@ -24,8 +24,12 @@ if (isset($parts[1])) {
     if (is_numeric($parts[1])) {
         $param = (int)$parts[1];
 
+        // /users/5/delete → delete
+        if (isset($parts[2]) && $parts[2] === 'delete') {
+            $actionName = 'delete';
+        }
         // /users/5/edit → edit
-        if (isset($parts[2]) && $parts[2] === 'edit') {
+        elseif (isset($parts[2]) && $parts[2] === 'edit') {
             $actionName = 'edit';
         } else {
             // GET /users/5 → show

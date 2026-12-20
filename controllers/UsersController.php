@@ -101,3 +101,31 @@ function action_update($id = null) {
     header("Location: /mvc-project/users");
     exit;
 }
+
+// POST /users/5/delete
+function action_delete($id = null) {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        header('Allow: POST');
+        http_response_code(405);
+        return;
+    }
+
+    if ($id === null) {
+        header("Location: /mvc-project/users");
+        exit;
+    }
+
+    try {
+        deleteUser($id);
+    } catch (mysqli_sql_exception $error) {
+        if ($error->getCode() !== 1451) {
+            throw $error;
+        }
+        http_response_code(409);
+        echo "Нельзя удалить пользователя, пока у него есть заказы";
+        return;
+    }
+
+    header("Location: /mvc-project/users");
+    exit;
+}
