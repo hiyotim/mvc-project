@@ -5,11 +5,21 @@ require_once 'views/layouts/render.php';
 require_once 'models/UserModel.php';
 
 function action_list() {
-    // 1. Получаем данные из модели
-    $users = getUsersList();
+    $perPage = 10;
+    $page = max(1, (int)($_GET['page'] ?? 1));
+    $search = trim(is_string($_GET['q'] ?? '') ? ($_GET['q'] ?? '') : '');
+    $totalPages = (int)ceil(getUsersCount($search) / $perPage);
+    $page = min($page, max(1, $totalPages));
+    $offset = ($page - 1) * $perPage;
+    $users = getUsersPaginated($perPage, $offset, $search);
 
-    // 2. Передаем данные в представление
-    render('user_list', ['title' => 'Список пользователей', 'users' => $users]);
+    render('user_list', [
+        'title' => 'Список пользователей',
+        'users' => $users,
+        'page' => $page,
+        'totalPages' => $totalPages,
+        'search' => $search,
+    ]);
 }
 
 

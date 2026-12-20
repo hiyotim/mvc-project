@@ -91,3 +91,49 @@ function deleteUser($id) {
 
     return $result;
 }
+
+function getUsersPaginated($limit, $offset, $search = '') {
+    global $db;
+
+    $limit = (int)$limit;
+    $offset = (int)$offset;
+    $sql = "SELECT iduser, fio, tel FROM users";
+
+    if ($search !== '') {
+        $sql .= " WHERE fio LIKE ? OR tel LIKE ?";
+    }
+    $sql .= " ORDER BY iduser LIMIT $limit OFFSET $offset";
+
+    if ($search !== '') {
+        $stmt = mysqli_prepare($db, $sql);
+        $pattern = '%' . $search . '%';
+        mysqli_stmt_bind_param($stmt, "ss", $pattern, $pattern);
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
+        $users = mysqli_fetch_all($result, MYSQLI_ASSOC);
+        mysqli_stmt_close($stmt);
+        return $users;
+    }
+
+    $result = mysqli_query($db, $sql);
+    return mysqli_fetch_all($result, MYSQLI_ASSOC);
+}
+
+function getUsersCount($search = '') {
+    global $db;
+
+    if ($search !== '') {
+        $stmt = mysqli_prepare($db, "SELECT COUNT(*) AS total FROM users WHERE fio LIKE ? OR tel LIKE ?");
+        $pattern = '%' . $search . '%';
+        mysqli_stmt_bind_param($stmt, "ss", $pattern, $pattern);
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
+        $row = mysqli_fetch_assoc($result);
+        mysqli_stmt_close($stmt);
+    } else {
+        $result = mysqli_query($db, "SELECT COUNT(*) AS total FROM users");
+        $row = mysqli_fetch_assoc($result);
+    }
+
+    return (int)$row['total'];
+}
