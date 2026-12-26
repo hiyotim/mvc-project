@@ -1,23 +1,27 @@
 <!-- views/order_list.php -->
-<h1>Заказы</h1>
+<h2><?= $title ?></h2>
 
-<table border="1">
-    <tr>
-        <th>ID</th>
-        <th>Пользователь</th>
-        <th>Товар</th>
-        <th>Количество</th>
-        <th>Дата создания</th>
-        <th>Действия</th>
-    </tr>
-    <?php foreach ($orders as $order): ?>
+<table class="table table-striped">
+    <thead>
         <tr>
-            <td><?= $order['id'] ?></td>
-            <td><?= htmlspecialchars($order['fio']) ?></td>
-            <td><?= htmlspecialchars($order['product_name']) ?></td>
-            <td><?= $order['quantity'] ?></td>
-            <td><?= htmlspecialchars($order['created_at']) ?></td>
-            <td><a href="/mvc-project/orders/<?= $order['id'] ?>/edit">Редактировать</a></td>
+            <th>ID</th>
+            <th>Пользователь</th>
+            <th>Товар</th>
+            <th>Количество</th>
+            <th>Действия</th>
         </tr>
-    <?php endforeach; ?>
+    </thead>
+    <tbody>
+        <?php foreach ($orders as $order): ?>
+            <tr>
+                <td><?= $order['id'] ?></td>
+                <td><?= htmlspecialchars($order['fio']) ?></td>
+                <td><?= htmlspecialchars($order['product_name']) ?></td>
+                <td><?= $order['quantity'] ?></td>
+                <td>
+                    <a href="/orders/<?= $order['id'] ?>/edit">Редактировать</a>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+    </tbody>
 </table>

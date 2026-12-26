@@ -1,60 +1,92 @@
 <!-- views/user_list.php -->
-<h1>Пользователи</h1>
+<h2><?= $title ?></h2>
 
-<form method="GET" action="/mvc-project/users" class="mb-3">
-    <input type="search" name="q" placeholder="Имя или телефон" value="<?= htmlspecialchars($search) ?>">
-    <button type="submit">Найти</button>
-    <?php if ($search !== ''): ?>
-        <a href="/mvc-project/users">Сбросить</a>
-    <?php endif; ?>
+<!-- Форма поиска -->
+<form method="GET" action="/users" class="mb-3">
+    <div class="input-group">
+        <input type="text" 
+               name="q" 
+               class="form-control" 
+               placeholder="Поиск по ФИО или телефону"
+               value="<?= htmlspecialchars($search) ?>">
+        <button type="submit" class="btn btn-primary">Найти</button>
+        <?php if ($search !== ''): ?>
+            <a href="/users" class="btn btn-secondary">Сбросить</a>
+        <?php endif; ?>
+    </div>
 </form>
 
-<?php if (empty($users)): ?>
-    <p><?= $search !== '' ? 'Ничего не найдено' : 'Нет данных' ?></p>
-<?php else: ?>
-    <table border="1">
+<p>
+    <a href="/users/add" class="btn btn-primary">Добавить</a>
+    <span class="text-muted">Всего: <?= $total ?></span>
+    <?php if ($search !== ''): ?>
+        <span class="text-muted">Найдено по запросу: «<?= htmlspecialchars($search) ?>»</span>
+    <?php endif; ?>
+</p>
+
+<!-- Таблица -->
+<table class="table table-striped">
+    <thead>
         <tr>
             <th>ID</th>
             <th>ФИО</th>
             <th>Телефон</th>
             <th>Действия</th>
         </tr>
-        <?php foreach ($users as $user): ?>
+    </thead>
+    <tbody>
+        <?php if (empty($users)): ?>
             <tr>
-                <td><?= $user['iduser'] ?></td>
-                <td><?= htmlspecialchars($user['fio']) ?></td>
-                <td><?= htmlspecialchars($user['tel']) ?></td>
-                <td>
-                    <a href="/mvc-project/users/<?= $user['iduser'] ?>/edit">Редактировать</a>
-                    <form action="/mvc-project/users/<?= $user['iduser'] ?>/delete"
-                          method="POST" style="display:inline;">
-                        <button type="submit" onclick="return confirm('Удалить пользователя?')">
-                            Удалить
-                        </button>
-                    </form>
-                </td>
+                <td colspan="4" class="text-center">Ничего не найдено</td>
             </tr>
-        <?php endforeach; ?>
-    </table>
-<?php endif; ?>
+        <?php else: ?>
+            <?php foreach ($users as $user): ?>
+                <tr>
+                    <td><?= $user['iduser'] ?></td>
+                    <td><?= htmlspecialchars($user['fio']) ?></td>
+                    <td><?= htmlspecialchars($user['tel']) ?></td>
+                    <td>
+                        <a href="/users/<?= $user['iduser'] ?>/edit" class="btn btn-sm btn-warning">Редактировать</a>
+                        <form action="/users/<?= $user['iduser'] ?>/delete" method="POST" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Удалить?')">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </tbody>
+</table>
 
-<?php if ($totalPages > 1): ?>
-    <?php $query = $search !== '' ? '&amp;q=' . urlencode($search) : ''; ?>
-    <nav aria-label="Страницы пользователей">
-        <ul class="pagination">
-            <?php if ($page > 1): ?>
-                <li class="page-item"><a class="page-link" href="?page=<?= $page - 1 ?><?= $query ?>">Назад</a></li>
-            <?php endif; ?>
-            <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-                <li class="page-item <?= $i === $page ? 'active' : '' ?>">
-                    <a class="page-link" href="?page=<?= $i ?><?= $query ?>"><?= $i ?></a>
-                </li>
-            <?php endfor; ?>
-            <?php if ($page < $totalPages): ?>
-                <li class="page-item"><a class="page-link" href="?page=<?= $page + 1 ?><?= $query ?>">Вперёд</a></li>
-            <?php endif; ?>
-        </ul>
-    </nav>
-<?php endif; ?>
+<!-- Пагинация -->
+<nav>
+    <ul class="pagination">
 
-<a href="/mvc-project/users/add">Добавить пользователя</a>
+        <!-- Назад -->
+        <?php if ($page > 1): ?>
+            <li class="page-item">
+                <a class="page-link" href="/users?page=<?= $page - 1 ?><?= $search !== '' ? '&q=' . urlencode($search) : '' ?>">
+                    ← Назад
+                </a>
+            </li>
+        <?php endif; ?>
+
+        <!-- Номера -->
+        <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+            <li class="page-item <?= $i === $page ? 'active' : '' ?>">
+                <a class="page-link" href="/users?page=<?= $i ?><?= $search !== '' ? '&q=' . urlencode($search) : '' ?>">
+                    <?= $i ?>
+                </a>
+            </li>
+        <?php endfor; ?>
+
+        <!-- Вперёд -->
+        <?php if ($page < $totalPages): ?>
+            <li class="page-item">
+                <a class="page-link" href="/users?page=<?= $page + 1 ?><?= $search !== '' ? '&q=' . urlencode($search) : '' ?>">
+                    Вперёд →
+                </a>
+            </li>
+        <?php endif; ?>
+
+    </ul>
+</nav>
