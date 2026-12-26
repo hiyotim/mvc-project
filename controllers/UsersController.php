@@ -1,50 +1,87 @@
 <?php
 // controllers/UsersController.php
 
-require_once 'views/layouts/render.php';
 require_once 'models/UserModel.php';
 
-function action_list() {
-    $perPage = 10;
-    $page = max(1, (int)($_GET['page'] ?? 1));
-    $search = trim(is_string($_GET['q'] ?? '') ? ($_GET['q'] ?? '') : '');
-    $totalPages = (int)ceil(getUsersCount($search) / $perPage);
-    $page = min($page, max(1, $totalPages));
-    $offset = ($page - 1) * $perPage;
-    $users = getUsersPaginated($perPage, $offset, $search);
+// Функция для рендеринга
+function render($view, $data = []) {
+    // 1. Извлекаем переменные из массива
+    extract($data);
 
+    // 2. Получаем контент
+    ob_start();
+    include "views/$view.php";
+    $content = ob_get_clean();
+
+    // 3. Подключаем layout
+    include 'views/layouts/header.php';
+    echo $content;
+    include 'views/layouts/footer.php';
+}
+
+// GET /users — список
+function action_list() {
+    // 1. Настройки пагинации
+    $perPage = 10;
+
+    // 2. Номер страницы
+    $page = (int)($_GET['page'] ?? 1);
+    if ($page < 1) {
+        $page = 1;
+    }
+
+    // 3. Поисковый запрос
+    $search = trim($_GET['q'] ?? '');
+
+    // 4. Вычисляем OFFSET
+    $offset = ($page - 1) * $perPage;
+
+    // 5. Получаем данные
+    $users = getUsersList($perPage, $offset, $search);
+    $total = getUsersCount($search);
+
+    // 6. Сколько всего страниц
+    $totalPages = ceil($total / $perPage);
+
+    // 7. Показываем
     render('user_list', [
-        'title' => 'Список пользователей',
         'users' => $users,
+        'total' => $total,
         'page' => $page,
         'totalPages' => $totalPages,
         'search' => $search,
+        'title' => 'Список пользователей'
     ]);
 }
 
-
+// GET /users/5 — один
 function action_show($id = null) {
+    if ($id === null) {
+        header("Location: /users");
+        exit;
+    }
+
     $user = getUserById($id);
 
     if (!$user) {
         http_response_code(404);
-        echo "Пользователь с ID $id не найден";
+        render('404', ['title' => 'Не найдено']);
         return;
     }
 
-    render('user_item', ['title' => 'Пользователь', 'user' => $user]);
+    render('user_item', [
+        'user' => $user,
+        'title' => "Пользователь #$id"
+    ]);
 }
-
 
 // GET /users/add — показать форму
 function action_add() {
     render('user_add', ['title' => 'Добавить пользователя']);
 }
 
-
 // POST /users — сохранить
 function action_create() {
-
     // 1. Получаем данные из формы
     $fio = $_POST['fio'] ?? '';
     $tel = $_POST['tel'] ?? '';
@@ -60,7 +97,7 @@ function action_create() {
     createUser($fio, $tel);
 
     // 4. Редирект на список
-    header("Location: /mvc-project/users");
+    header("Location: /users");
     exit;
 }
 
@@ -68,7 +105,7 @@ function action_create() {
 function action_edit($id = null) {
     // 1. Проверяем ID
     if ($id === null) {
-        header("Location: /mvc-project/users");
+        header("Location: /users");
         exit;
     }
 
@@ -83,14 +120,17 @@ function action_edit($id = null) {
     }
 
     // 4. Показываем форму
-    render('user_edit', ['title' => 'Редактировать пользователя', 'user' => $user]);
+    render('user_edit', [
+        'user' => $user,
+        'title' => 'Редактировать пользователя'
+    ]);
 }
 
 // POST /users/5
 function action_update($id = null) {
     // 1. Проверяем ID
     if ($id === null) {
-        header("Location: /mvc-project/users");
+        header("Location: /users");
         exit;
     }
 
@@ -109,34 +149,22 @@ function action_update($id = null) {
     updateUser($id, $fio, $tel);
 
     // 5. Редирект на список
-    header("Location: /mvc-project/users");
+    header("Location: /users");
     exit;
 }
 
 // POST /users/5/delete
 function action_delete($id = null) {
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        header('Allow: POST');
-        http_response_code(405);
-        return;
-    }
-
+    // 1. Проверяем ID
     if ($id === null) {
-        header("Location: /mvc-project/users");
+        header("Location: /users");
         exit;
     }
 
-    try {
-        deleteUser($id);
-    } catch (mysqli_sql_exception $error) {
-        if ($error->getCode() !== 1451) {
-            throw $error;
-        }
-        http_response_code(409);
-        echo "Нельзя удалить пользователя, пока у него есть заказы";
-        return;
-    }
+    // 2. Удаляем
+    deleteUser($id);
 
-    header("Location: /mvc-project/users");
+    // 3. Редирект на список
+    header("Location: /users");
     exit;
 }

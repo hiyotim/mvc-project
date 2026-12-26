@@ -1,25 +1,17 @@
 <?php
 // index.php
 
-require_once getenv('DB_HOST') ? 'config/docker.php' : 'config/config.php';
+require_once 'config/config.php';
 
-// Получаем route из URL (или по умолчанию 'users')
 $route = $_GET['route'] ?? 'users';
-
-// Разбиваем: '/users' -> ['users'], '/users/5' -> ['users', '5']
 $parts = explode('/', $route);
 
-// Определяем контроллер (всегда множественное число)
-$controllerName = ucfirst($parts[0]) . 'Controller'; // UsersController
-
-// Определяем действие и параметр
-$actionName = 'list'; // По умолчанию - список
+$controllerName = ucfirst($parts[0]) . 'Controller';
+$actionName = 'list';
 $param = null;
 
-// Определяем метод HTTP (для POST-запросов)
 $httpMethod = $_SERVER['REQUEST_METHOD'];
 
-// Если есть второй элемент
 if (isset($parts[1])) {
     if (is_numeric($parts[1])) {
         $param = (int)$parts[1];
@@ -31,18 +23,18 @@ if (isset($parts[1])) {
         // /users/5/edit → edit
         elseif (isset($parts[2]) && $parts[2] === 'edit') {
             $actionName = 'edit';
-        } else {
+        }
+        else {
             // GET /users/5 → show
             // POST /users/5 → update
             $actionName = ($httpMethod === 'POST') ? 'update' : 'show';
         }
     } else {
-        // /users/add, /users/edit, /users/delete
         $actionName = $parts[1];
     }
 }
 
-// Если POST и нет 'add' в URL - это создание
+// POST /users (без ID) → create
 if ($httpMethod === 'POST' && $actionName === 'list') {
     $actionName = 'create';
 }

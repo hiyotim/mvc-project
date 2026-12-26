@@ -1,17 +1,15 @@
 <!-- views/user_add.php -->
-<h1>Добавить пользователя</h1>
+<h2>Добавить пользователя</h2>
 
-<form action="/mvc-project/users" method="POST">
-    <p>
-        <label>ФИО:</label><br>
-        <input type="text" name="fio" required>
-    </p>
-    <p>
-        <label>Телефон:</label><br>
-        <input type="text" name="tel" required>
-    </p>
-    <p>
-        <button type="submit">Сохранить</button>
-        <a href="/mvc-project/users">Отмена</a>
-    </p>
+<form action="/users" method="POST">
+    <div class="mb-3">
+        <label for="fio" class="form-label">ФИО:</label>
+        <input type="text" name="fio" id="fio" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label for="tel" class="form-label">Телефон:</label>
+        <input type="text" name="tel" id="tel" class="form-control" required>
+    </div>
+    <button type="submit" class="btn btn-success">Сохранить</button>
+    <a href="/users" class="btn btn-secondary">Отмена</a>
 </form>

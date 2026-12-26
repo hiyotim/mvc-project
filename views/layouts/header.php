@@ -1,19 +1,18 @@
 <!-- views/layouts/header.php -->
 <!DOCTYPE html>
-<html lang="ru">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <title><?= htmlspecialchars($title ?? 'Мой проект') ?></title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta charset="utf-8">
+    <title><?= $title ?? 'Мой проект' ?></title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
 </head>
 <body>
-<nav class="navbar navbar-dark bg-dark">
-    <div class="container">
-        <a class="navbar-brand" href="/mvc-project/users">Мой проект</a>
-        <div class="navbar-nav flex-row gap-3">
-            <a class="nav-link" href="/mvc-project/users">Пользователи</a>
-            <a class="nav-link" href="/mvc-project/orders">Заказы</a>
+    <header class="bg-dark text-white p-3 mb-4">
+        <div class="container">
+            <h1><a href="/users" class="text-white">Мой проект</a></h1>
+            <nav>
+                <a href="/users" class="text-white">Пользователи</a>
+            </nav>
         </div>
-    </div>
-</nav>
-<main class="container mt-4">
+    </header>
+    <main class="container">
