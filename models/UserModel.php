@@ -90,12 +90,13 @@ function createUser($fio, $tel) {
     }
 
     mysqli_stmt_bind_param($stmt, "ss", $fio, $tel);
+    mysqli_stmt_execute($stmt);
 
-    $result = mysqli_stmt_execute($stmt);
+    $newId = mysqli_insert_id($db);
 
     mysqli_stmt_close($stmt);
 
-    return $result;
+    return $newId;
 }
 
 function updateUser($id, $fio, $tel) {
